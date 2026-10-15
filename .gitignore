@@ -3,6 +3,7 @@ cpp_build/
 tests/tester
 tests/perf_eggman
 projects/
+projects
 old/
 plots
 data

@@ -254,10 +254,12 @@ class LightSource:
         loc = cye.Vec3(x, y, z)
         return self.csource.interp_emission(loc)
 
-    def plot_brightness(
-            self, shp: Shape, res=400, axis=None, ring_front: cython.bint = True, **args):
+    def plot_brightness(self, shp=None, res=400, axis=None, ring_front=True, **args):
         from matplotlib import pyplot as plt
         from matplotlib.colors import ListedColormap
+
+        if shp is None:
+            shp = Shape(1, 1, 1, 1)
 
         xlim = shp.x_bounds()
         ylim = shp.y_bounds()

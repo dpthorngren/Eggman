@@ -48,7 +48,7 @@ class Ellipse:
         self.cell = cye.CEllipse(ve1, ve2)
 
     @classmethod
-    def create_from_rot_radii(cls, a: float, b: float, rot: np.ndarray):
+    def create_from_rot_radii(cls, a: float, b: float, rot: np.ndarray | float):
         '''Define an ellipse in terms of a rotation matrix and its semimajor and semiminor axes.
 
         Args:
@@ -57,6 +57,10 @@ class Ellipse:
             rot: A 3x3 rotation matrix to apply to the Ellipse.
         '''
         assert a > 0 and b > 0
+        if type(rot) is not np.ndarray:
+            ci = np.cos(rot)
+            si = np.sin(rot)
+            rot = np.array([[ci, -si, 0], [si, ci, 0], [0., 0., 1.]])
         assert type(rot) is np.ndarray and rot.shape == (3, 3)
         assert np.all(rot.T @ rot - np.eye(3) < 1e-9), "Invalid rotation matrix."
         e1 = (rot @ np.vstack([a, 0, 0])).flat
@@ -104,7 +108,6 @@ class Ellipse:
     def outline(self, res=200, dir: Optional[np.ndarray] = None, method: str = "angles"):
         '''Generates an array of points along the ellipse.'''
         if method == "angles":
-            # TODO: Set start/end points at break plane
             tmin = 0
             tmax = 2 * np.pi
             t = np.linspace(tmin, tmax, res)[:, None]
@@ -121,19 +124,41 @@ class Ellipse:
         else:
             raise ValueError(f"Unrecognized method {method}, must be 'angles' or 'ybounds'")
         if dir is not None:
-            return xyz[xyz.dot(dir) >= 0]
+            # Clip points to those in the direction of dir
+            xyz = xyz[xyz.dot(dir) >= 0]
+            # Rearrange points so the discontinuity is at the end of the array
+            dist = np.linalg.norm(xyz - np.roll(xyz, 1, axis=0), axis=1)
+            xyz = np.roll(xyz, -np.argmax(dist), axis=0)
+            # Adding points at discontinuity
+            k = self.e1.dot(dir) / self.e2.dot(dir)
+            a = 1. / np.sqrt(1 + k*k)
+            newp = self.e1 * a + self.e2 * (-a*k)
+            if np.linalg.norm(xyz[0] - newp) > np.linalg.norm(xyz[-1] - newp):
+                newp = -newp
+            xyz = np.concatenate([newp[None], xyz, -newp[None]])
         return xyz
 
-    def plot_outline(self, res=200, origin=(0., 0.), dir=None, method="angles", **args):
-        '''Plots the ellipse in the x-y plane (ignores z).'''
+    def plot_area(self, res=200, origin=(0., 0.), method="angles", axis=None, **args):
+        '''Shades the ellipse area in the x-y plane (ignores z) using pyplot.fill.'''
+        from matplotlib import pyplot as plt
+
+        xyz = self.outline(res, method=method)
+        ax = plt.gca() if axis is None else axis
+        ax.fill(xyz[:, 0] + origin[0], xyz[:, 1] + origin[1], **args)
+
+    def plot_outline(self, res=200, origin=(0., 0.), dir=None, method="angles", axis=None, **args):
+        '''Plots the ellipse outline in the x-y plane (ignores z).'''
         from matplotlib import pyplot as plt
 
         xyz = self.outline(res, dir, method=method)
-        plt.plot(xyz[:, 0] + origin[0], xyz[:, 1] + origin[1], **args)
+        ax = plt.gca() if axis is None else axis
+        ax.plot(xyz[:, 0] + origin[0], xyz[:, 1] + origin[1], **args)
 
-    def plot_vectors(self, origin=(0., 0.), **args):
+    def plot_vectors(self, origin=(0., 0.), axis=None, ax1_overrides={}, args={}):
         '''Plots the conjugate diameters of the ellipse in the x-y plane.'''
         from matplotlib import pyplot as plt
 
-        plt.plot([origin[0], origin[0] + self.e1[0]], [origin[1], origin[1] + self.e1[1]], **args)
-        plt.plot([origin[0], origin[0] + self.e2[0]], [origin[1], origin[1] + self.e2[1]], **args)
+        ax = plt.gca() if axis is None else axis
+        args1 = args | ax1_overrides
+        ax.plot([origin[0], origin[0] + self.e1[0]], [origin[1], origin[1] + self.e1[1]], **args1)
+        ax.plot([origin[0], origin[0] + self.e2[0]], [origin[1], origin[1] + self.e2[1]], **args)

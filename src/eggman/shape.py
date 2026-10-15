@@ -328,6 +328,9 @@ class Shape:
         return result.T + self.position[:, None]
 
     def outline(self, res=200, yrange=False):
+        if self.r_up <= 0:
+            return self.r_forward.outline()
+
         if yrange:
             xmin, xmax = self.x_bounds()
             x = np.linspace(xmin, xmax, res)
@@ -346,45 +349,80 @@ class Shape:
             result = np.vstack([result, result[0]])
             return np.array(result).T + self.position[:, None]
 
-    def plot_ellipses(self, res=200, method="angles", f_args=dict(), b_args=dict()):
-        '''Similar to plot_outline, but plots each ellipse that makes up the bielipsoid's limb
-        separately (including on the other ellipse's side), for debugging visualization purposes.'''
-        origin = (self.cshape.position.x, self.cshape.position.y)
-        self.limb_forward.plot_outline(res, origin, dir=self.forward, method=method, **f_args)
-        self.limb_back.plot_outline(res, origin, dir=-self.forward, method=method, **b_args)
-
-    def plot_axes(self, colors=None, **args):
+    def plot_axes(self, colors=['red', 'green', 'blue', 'orange'], labels=None, axis=None, **args):
         from matplotlib import pyplot as plt
-        x0, y0, _ = self.position
-        axes = self.principal_axes()
-        if colors is None:
-            colors = ['red', 'green', 'blue', "orange"]
-        for i in range(4):
-            plt.plot([x0, x0 + axes[0, i]], [y0, y0 + axes[1, i]],
-                     zorder=1,
-                     color=colors[i],
-                     alpha=.3,
-                     **args)
 
-    def plot_outline(self, res=200, **args):
-        from matplotlib import pyplot as plt
-        x, y, _ = self.outline(res)
-        plt.plot(x, y, **args)
+        ax = plt.gca() if axis is None else axis
+        if labels is None:
+            labels = 4 * [None]
 
-    def plot_area(self, res=200, **args):
+        if self.r_up <= 0:
+            argsl = [dict(color=colors[i], label=labels[i]) | args for i in range(4)]
+            self.limb_forward.plot_vectors(self.position[:3], ax, argsl[1], argsl[0])
+            self.limb_back.plot_vectors(self.position[:3], ax, argsl[1], argsl[0])
+        else:
+            x0, y0, _ = self.position
+            axes = self.principal_axes()
+            args.setdefault('alpha', .3)
+            args.setdefault('zorder', -1)
+            for i in range(4):
+                args['color'] = colors[i]
+                args['label'] = labels[i]
+                ax.plot([x0, x0 + axes[0, i]], [y0, y0 + axes[1, i]], **args)
+
+    def plot_outline(self, res=200, axis=None, **args):
         from matplotlib import pyplot as plt
-        x, ymin, ymax = self.outline(res, True)
-        plt.fill_between(x, ymin, ymax, **args)
+
+        ax = plt.gca() if axis is None else axis
+        if self.r_up <= 0:
+            self.limb_forward.plot_outline(res, self.position[:2], axis=ax, **args)
+            self.limb_back.plot_outline(res, self.position[:2], axis=ax, **args)
+        else:
+            x, y, _ = self.outline(res)
+            ax.plot(x, y, **args)
+
+    def plot_area(self, res=200, axis=None, ring_front=None, **args):
+        from matplotlib import pyplot as plt
+
+        if self.r_up <= 0:
+            if ring_front is not None:
+                dir = np.array([0., 0., -1 if ring_front else 1])
+            else:
+                dir = None
+            # Shape is a ring, make outline that cuts out center
+            dir = np.array(dir)
+            xo, yo, _ = self.limb_forward.outline(res=res, dir=dir).T
+            xi, yi, _ = self.limb_back.outline(res=res, dir=dir).T
+            x = np.concatenate([xo, xi[::-1]]) + self.position[0]
+            y = np.concatenate([yo, yi[::-1]]) + self.position[1]
+        else:
+            x, y, z = self.outline(res, False)
+        args.setdefault('color', 'silver')
+        args.setdefault('zorder', -2)
+        ax = plt.gca() if axis is None else axis
+        ax.fill(x, y, **args)
 
     def plot_meridians(
-            self, res=200, eq_args=dict(), prime_args=dict(), front_args=dict(), visible_only=True):
+            self,
+            res=200,
+            visible_only=True,
+            axis=None,
+            eq_args=dict(),
+            prime_args=dict(),
+            front_args=dict(),
+    ) -> None:
         from matplotlib import pyplot as plt
 
+        assert self.r_up > 0, "This is a ring, which does not have meridians."
+
+        ax = plt.gca() if axis is None else axis
         for i, args in enumerate([prime_args, eq_args, front_args]):
             if args is not None:
+                args = args.copy()
+                args.setdefault('color', ['red', 'blue', 'orange'][i])
                 merid = self.meridians(i, res)
                 if visible_only:
-                    mask = np.array([not self.is_visible(i[0], i[1], i[2] + 1e-6) for i in merid.T])
+                    mask = np.array([not self.is_visible(j[0], j[1], j[2] + 1e-6) for j in merid.T])
                     mask = np.vstack([mask] * 3)
                     merid = np.ma.masked_where(mask, merid)
-                plt.plot(merid[0], merid[1], **args)
+                ax.plot(merid[0], merid[1], **args)
