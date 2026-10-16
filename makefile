@@ -3,7 +3,7 @@
 # You may need to adjust CXX to whatever your compiler is:
 CXX = clang++
 CXXFLAGS = -Wall -g -I src/include -fPIC
-LFLAGS = -shared -lgsl
+LFLAGS = -shared -lgsl -lgslcblas
 
 TARGET = cpp_build/lib_eggman
 SRCS=${wildcard src/cpp_source/*.cpp}
@@ -27,10 +27,10 @@ cpp_build:
 	mkdir -p cpp_build
 
 tester: tests/test_lib_eggman.cpp | $(TARGET)
-	$(CXX) -Wall -g -I src/include -lgsl  tests/test_lib_eggman.cpp $(TARGET) -o tests/tester
+	$(CXX) -Wall -g -I src/include tests/test_lib_eggman.cpp $(TARGET) -o tests/tester -lgsl -lgslcblas
 
 perf: tests/perf_eggman.cpp | $(TARGET)
-	g++ -O2 tests/perf_eggman.cpp $(SRCS) -o tests/perf_eggman -pg -g -I src/include -lgsl 
+	g++ -O2 tests/perf_eggman.cpp $(SRCS) -o tests/perf_eggman -pg -g -I src/include -lgsl -lgslcblas
 
 clean:
 	rm -rf cpp_build

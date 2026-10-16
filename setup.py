@@ -4,7 +4,7 @@ from setuptools import Extension, setup
 ext = Extension(
     name="eggman.cy_eggman",
     sources=["src/eggman/cy_eggman.pyx"],
-    libraries=["gsl"],
+    libraries=["gsl", "gslcblas"],
     include_dirs=["src/include/", "src/cpp_source/"],
     extra_compile_args=['-O3'],
 )

@@ -32,7 +32,7 @@ int main() {
         time[i] = orb.get_period() * i / n_times;
         result[i] = -1.;
     }
-    p.phase_curve_integral(time, result, n_times);
+    p.integrate(time, result, n_times);
     printf("%f\n", result[0]);
 
     return 0;
