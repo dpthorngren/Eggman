@@ -9,7 +9,7 @@ include "ellipse.py"
 include "planet_system.py"
 
 
-cpdef object asymmetricTransit(double rMorning, double rEvening, double rPole, double[:] t, double t0, double period, double semimajor, double inclination, str limbType, object limb, double eccen=0, double lonPeriapse=90., double theta=0., double atol=1e-6, double rtol=1e-3, int max_steps = 200):
+cpdef object asymmetricTransit(double rMorning, double rEvening, double rPole, double[::1] t, double t0, double period, double semimajor, double inclination, str limbType, object limb, double eccen=0, double lonPeriapse=90., double theta=0., double atol=1e-6, double rtol=1e-3, int max_steps = 200):
     '''Calculates the transit of a piecewise-elliptical planet.  Assumes the same projected shape regardless of its position
     in the orbit.  Uses the same model as catwoman (two spheres split down the middle) if rPole is negative.
 
@@ -36,6 +36,7 @@ cpdef object asymmetricTransit(double rMorning, double rEvening, double rPole, d
     '''
     cdef COrbit orb = COrbit(period, t0, semimajor, eccen, inclination, lonPeriapse)
     assert (rMorning > 0) and (rEvening > 0), "Radii must be positive."
+    assert semimajor > 0, "Semimajor axis must be positive."
     cdef double limbParams[4]
     if limbType == "quadratic":
         limbParams[0] = limb[0]

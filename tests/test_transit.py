@@ -1,7 +1,22 @@
 import numpy as np
-from pytest import approx
+from pytest import approx, raises
 
 import eggman
+
+
+def test_transit_errors():
+    # Ensure an error is raised for non-contiguous time arrays
+    t = np.linspace(-1, 1, 100)
+    with raises(ValueError):
+        eggman.asymmetricTransit(.1, .11, .09, t[::2], 0, 3., 5., 89.9, "quadratic", [.4, .1])
+    # Check for error on invalid radii
+    with raises(AssertionError):
+        eggman.asymmetricTransit(-.1, .11, .09, t, 0, 3., 5., 89.9, "quadratic", [.4, .1])
+    with raises(AssertionError):
+        eggman.asymmetricTransit(.1, -.11, .09, t, 0, 3., 5., 89.9, "quadratic", [.4, .1])
+    # Check for error on invalid semimajor axis
+    with raises(AssertionError):
+        eggman.asymmetricTransit(.1, .11, .09, t, 0, 3., -5, 89.9, "quadratic", [.4, .1])
 
 
 def test_transit_grazing():
