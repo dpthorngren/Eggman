@@ -42,8 +42,9 @@ class PlanetSystem:
             parent_index: The index of a previously added object that the new object should orbit
                 (like a moon or ring); if negative, the new object orbits the origin.
         '''
-        self.cps.add_object(
+        result = self.cps.add_object(
             orbit.corbit, shape.cshape, source.csource, rotate_with_orbit, parent_index)
+        assert result != 1, "Cannot add system object: maximum number reached."
 
     def add_planet(
             self,

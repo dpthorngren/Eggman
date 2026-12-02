@@ -229,6 +229,9 @@ int PlanetSystem::add_object(
     const Orbit &orb, const Shape &shp, const LightSource &source, bool rot_with_orbit,
     int parent_index
 ) {
+    if (n_objects >= MAX_SYSTEM_OBJECTS){
+        return 1;
+    }
     orbits[n_objects] = orb;
     parent_indices[n_objects] = parent_index;
     shapes[n_objects] = shp;
