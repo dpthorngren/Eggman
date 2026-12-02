@@ -6,7 +6,7 @@ double transit_integrand(double y, void *params) {
     TransitIntegralParams *g = (TransitIntegralParams *)params;
     double mu = sqrt(fmax(1 - g->x * g->x - y * y, 0));
     double nu;
-    if (g->limb[3] < 0) {
+    if (g->limb[3] <= -1e6) {
         nu = 1 - mu;
         return 1. - g->limb[0] * nu - g->limb[1] * nu * nu;
     } else {
@@ -58,7 +58,7 @@ void transit_integral(
     double st = sin(-M_PI * theta / 180.);
     double ct = cos(-M_PI * theta / 180.);
     double limb_norm;
-    if (limb3 < 0) {
+    if (limb3 <= -1e6) {
         limb_norm = M_PI * (1. - limb0 / 3. - limb1 / 6.);
     } else {
         limb_norm = M_PI * (1 - limb0 / 5. - limb1 / 3. - 3. * limb2 / 7. - limb3 / 2.);

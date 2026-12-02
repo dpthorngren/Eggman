@@ -41,8 +41,8 @@ cpdef object asymmetricTransit(double rMorning, double rEvening, double rPole, d
     if limbType == "quadratic":
         limbParams[0] = limb[0]
         limbParams[1] = limb[1]
-        limbParams[2] = -1
-        limbParams[3] = -1
+        limbParams[2] = -1e6
+        limbParams[3] = -1e6
     elif limbType == "nonlinear":
         limbParams[0] = limb[0]
         limbParams[1] = limb[1]

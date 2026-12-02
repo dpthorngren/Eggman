@@ -288,19 +288,19 @@ int test_transit() {
     // Limb Darkening, symmetric transit (ref from catwoman)
     orb = Orbit(1., 0., 15., 0, 90., 90.);
     double times2[2] = {.001, .01};
-    transit_integral(times2, outputs, 2, orb, .1, .1, .1, 0.1, 0.3, 0., -1.);
+    transit_integral(times2, outputs, 2, orb, .1, .1, .1, 0.1, 0.3, 0., -1e6);
     TEST_APPROX(outputs[0], 0.989098764152, 1e-7, errors);
     TEST_APPROX(outputs[1], 0.992627976697, 1e-7, errors);
 
     // Limb Darkening, asymmetric transit (ref from catwoman)
     orb = Orbit(1., 0., 15., 0, 90., 90.);
-    transit_integral(times2, outputs, 2, orb, .11, .1, -1, 0.1, 0.3, 0., -1.);
+    transit_integral(times2, outputs, 2, orb, .11, .1, -1, 0.1, 0.3, 0., -1e6);
     TEST_APPROX(outputs[0], 0.987955283022, 1e-7, errors);
     TEST_APPROX(outputs[1], 0.992339221135, 1e-7, errors);
 
     // Limb Darkening, asymmetric transit, slightly inclined (ref from catwoman)
     orb = Orbit(1., 0., 15., 0, 89., 90.);
-    transit_integral(times2, outputs, 2, orb, .11, .09, -1, 0.1, 0.3, 0., -1.);
+    transit_integral(times2, outputs, 2, orb, .11, .09, -1, 0.1, 0.3, 0., -1e6);
     // Note the reduced precision.  I *think* this is Catwoman's fault, but it's hard to tell.
     TEST_APPROX(outputs[0], 0.989036885966, 1e-6, errors);
     TEST_APPROX(outputs[1], 0.995337628970, 1e-6, errors);
@@ -605,7 +605,7 @@ int test_equivalency() {
     }
 
     // Quadratic limb darkening
-    transit_integral(times, transit_outputs, n_times, orb, .07, .075, .06, .23, .07, 0., -1, 30.);
+    transit_integral(times, transit_outputs, n_times, orb, .07, .075, .06, .23, .07, 0., -1e6, 30.);
 
     PlanetSystem p;
     double source_params[MAX_SOURCE_PARAMS] = {1.0 / M_PI, 0.23, 0.07, 0.0, 0.0, 0.0,
