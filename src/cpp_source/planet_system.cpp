@@ -297,7 +297,7 @@ double PlanetSystem::integrate_unoccluded_single(int it, bool may_integrate) {
         lum_cache[it] = result;
     }
 
-    // Restore relevancy array to prrevious state
+    // Restore relevancy array to previous state
     for (int i = 0; i < n_objects; i++) {
         relevant[i] = prev_relevant[i];
     }
@@ -347,8 +347,9 @@ double PlanetSystem::integrate_single(int it) {
     // If the occluder's area is small and the total brightness is available,
     // integrate only the occluded area, and subtract from the total.
     if (area < 0.5 * shapes[it].get_area()) {
-        invert_integral = true;
+        // Get baseline before marking integral as inverted
         baseline_flux = integrate_unoccluded_single(it, true);
+        invert_integral = true;
         // Since we're integrating occluded area, recalculate x bounds.
         xmin = INFINITY;
         xmax = -INFINITY;

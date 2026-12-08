@@ -119,3 +119,24 @@ def test_rings():
     depths2 = p.integrate(t)
     assert depths2[0] < depths[0]
     assert depths2[1] == approx(depths[1], abs=1e-6)
+
+
+def test_emission():
+
+    def emap(x, y, z):
+        return (1 + .1*x + 0.001*z) / np.pi
+
+    p = eggman.PlanetSystem()
+    p.add_star("emission_map", [100, 120], emap)
+    p.add_planet(.1, .11, .08, 1.3, 8., 5., inclination=89.)
+    times = np.array([-1., 0., 1.])
+    flux = p.integrate(times)
+
+    p = eggman.PlanetSystem()
+    p.add_star("emission_map", [100, 120], emap)
+    p.add_planet(.1, .11, .08, 1.3, 8., 5., inclination=89.)
+    times2 = np.array([0., 1., -1.])
+    flux2 = p.integrate(times2)
+    assert flux[0] == approx(flux2[2])
+    assert flux[1] == approx(flux2[0])
+    assert flux[2] == approx(flux2[1])

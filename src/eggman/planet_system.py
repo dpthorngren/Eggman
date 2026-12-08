@@ -110,19 +110,28 @@ class PlanetSystem:
             csource = source.csource
         self.cps.add_object(orb, shape, csource, rotate_with_orbit, parent_index)
 
-    def add_star(self, limb_type: str, limb_params: list[float]):
+    def add_star(
+            self,
+            limb_type: str,
+            limb_params: list[float],
+            emission_map: typing.Callable | None = None):
         '''Adds a star to the system.  This is a wrapper for add_object, and places a unit-sphere
             at the origin.
 
         Args:
             limb_type: A string indicating the type of limb darkening of the star.  Should be one
-                of "lambertian" (flat), "quadratic_limb", or "nonlinear_limb".
+                of "lambertian" (flat), "quadratic_limb", "nonlinear_limb", or "emission_map".
             limb_params: A list of floats representing the parameters of the limb darkening, whose
                 length depends on the limb type (0, 2, and 4 respectively from the above list).  If
                 provided, an additional parameter at the start sets the overall brightness
-                (1/pi results in a total luminosity of 1, and so is the default).'''
-        source: cye.CLightSource = LightSource(limb_type, limb_params).csource
-        self.cps.add_object(cye.COrbit(), cye.CShape(), source, False, -1)
+                (1/pi results in a total luminosity of 1, and so is the default).
+            emission_map: a callable function passed to LightSource.set_emission_map() if limb_type
+                is set to "emission_map".  Has no effect otherwise.
+        '''
+        source: LightSource = LightSource(limb_type, limb_params)
+        if limb_type == "emission_map" and emission_map is not None:
+            source.set_emission_map(emission_map)
+        self.cps.add_object(cye.COrbit(), cye.CShape(), source.csource, False, -1)
 
     def add_ring(
             self,
